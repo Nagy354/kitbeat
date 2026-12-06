@@ -31,6 +31,10 @@ Built December 2026.
 | Hi-hat open | M / Z | Ride / Bell | S / A |
 | Rims | D, J | China | R |
 
+## Custom default kit
+
+Put a kit file exported from Kitbeat at `kits/default.kitbeat.json` and it becomes the kit new visitors start with. A "Default kit" button also appears under Presets.
+
 ## Run locally
 
 Serve the folder (the recorded sounds need a web server; opening `index.html` directly falls back to the synth sounds):

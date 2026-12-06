@@ -145,7 +145,7 @@ h3:first-child{margin-top:0}
     <div id="sharedList"></div>
     <div class="btns"><button id="sharedAdd">+ Add shared key</button></div>
     <h3>Presets</h3>
-    <div class="btns"><button id="presetMine">My setup</button><button id="presetStd">Standard kit</button><button id="presetBig">Big kit</button><button id="presetMini">Practice pad</button></div>
+    <div class="btns"><button id="presetDefault" hidden>Default kit</button><button id="presetMine">My setup</button><button id="presetStd">Standard kit</button><button id="presetBig">Big kit</button><button id="presetMini">Practice pad</button></div>
     <div class="hint">Loading a preset replaces the current kit. Export first if you want to keep it.</div>
   </div>
 </aside>
@@ -828,7 +828,15 @@ $('presetMini').onclick = () => loadKit(presetKit('mini'));
 // ---------- start ----------
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
+// A kit file at kits/default.kitbeat.json becomes the site's default kit when it exists
+const DEFAULT_KIT_URL = 'kits/default.kitbeat.json';
+function fetchDefaultKit() { return fetch(DEFAULT_KIT_URL).then(r => { if (!r.ok) throw 0; return r.json(); }).then(k => { if (!Array.isArray(k.pads)) throw 0; delete k.kitbeat; return k; }); }
 loadKit(saved && Array.isArray(saved.pads) ? saved : presetKit('mine'));
+fetchDefaultKit().then(k => {
+  $('presetDefault').hidden = false;
+  $('presetDefault').onclick = () => fetchDefaultKit().then(loadKit);
+  if (!(saved && Array.isArray(saved.pads))) loadKit(k);
+}).catch(() => {});
 let seen = false; try { seen = !!localStorage.getItem('kitbeat.seenHelp'); } catch (e) {}
 if (!seen) $('help').classList.add('show');
 window.addEventListener('pointerdown', () => ensureAudio(), {once:true});
