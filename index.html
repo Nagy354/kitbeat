@@ -34,6 +34,7 @@ main{position:relative;display:flex;align-items:center;justify-content:center;pa
 .pad.cymbal::after{content:"";position:absolute;width:12%;height:12%;border-radius:50%;background:color-mix(in srgb,var(--c) 60%,#000)}
 .pad .nm{font-weight:700;font-size:clamp(9px,1.1vw,14px);color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;text-align:center;z-index:1}
 .pad .sh{font-size:clamp(8px,.9vw,12px);color:#fff;border:1px dashed #fffa;border-radius:4px;padding:0 5px;margin-top:2px;pointer-events:none;z-index:1}
+.mp{display:flex;align-items:center;gap:6px;margin-bottom:6px}.mp .load{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shared{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .shared .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .shared .top b{background:#2a303c;border-radius:5px;padding:1px 8px}
@@ -146,7 +147,11 @@ h3:first-child{margin-top:0}
     <div class="btns"><button id="sharedAdd">+ Add shared key</button></div>
     <h3>Presets</h3>
     <div class="btns"><button id="presetDefault" hidden>Default kit</button><button id="presetMine">My setup</button><button id="presetStd">Standard kit</button><button id="presetBig">Big kit</button><button id="presetMini">Practice pad</button></div>
-    <div class="hint">Loading a preset replaces the current kit. Export first if you want to keep it.</div>
+    <div class="hint">Loading a preset replaces the current kit. Save it below first if you want to keep it.</div>
+    <h3>My presets</h3>
+    <div class="row"><input type="text" id="presetName" placeholder="Preset name"><button id="presetSave">Save current kit</button></div>
+    <div id="myPresets"></div>
+    <div class="hint">Saved presets stay in this browser, samples included. Saving with an existing name replaces that preset. Use Export kit file to move them to another computer.</div>
   </div>
 </aside>
 
@@ -829,6 +834,45 @@ $('kitFile').onchange = e => {
   e.target.value = '';
 };
 $('presetMine').onclick = () => loadKit(presetKit('mine'));
+
+// ---------- my presets (IndexedDB, so kits with samples fit) ----------
+const presetDB = new Promise((res, rej) => {
+  try { const r = indexedDB.open('kitbeat', 1); r.onupgradeneeded = () => r.result.createObjectStore('presets', {keyPath:'name'}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+  catch (e) { rej(e); }
+});
+function presetTx(mode, fn) {
+  return presetDB.then(db => new Promise((res, rej) => {
+    const tx = db.transaction('presets', mode), st = tx.objectStore('presets'), out = fn(st);
+    tx.oncomplete = () => res(out && out.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+  }));
+}
+function renderMyPresets() {
+  presetTx('readonly', st => st.getAll()).then(list => {
+    const box = $('myPresets'); box.innerHTML = '';
+    if (!list.length) { box.innerHTML = '<div class="hint">No saved presets yet.</div>'; return; }
+    list.sort((a, b) => b.saved - a.saved).forEach(p => {
+      const d = document.createElement('div'); d.className = 'mp';
+      d.innerHTML = '<button class="load"></button><button title="Delete">×</button>';
+      d.querySelector('.load').textContent = p.name;
+      d.querySelector('.load').onclick = () => { const k = JSON.parse(JSON.stringify(p.kit)); loadKit(k); toast('Loaded ' + p.name); };
+      const del = d.querySelector('button[title]');
+      del.onclick = () => {
+        if (del.dataset.sure) { presetTx('readwrite', st => st.delete(p.name)).then(renderMyPresets); return; }
+        del.dataset.sure = 1; del.textContent = 'Delete?'; setTimeout(() => { delete del.dataset.sure; del.textContent = '×'; }, 2500);
+      };
+      box.appendChild(d);
+    });
+  }).catch(() => { $('myPresets').innerHTML = '<div class="hint">Presets need browser storage, which is blocked here.</div>'; });
+}
+$('presetSave').onclick = () => {
+  const name = ($('presetName').value || kit.name || 'My kit').trim();
+  const copy = JSON.parse(JSON.stringify(kit)); copy.name = name;
+  presetTx('readwrite', st => st.put({name, saved:Date.now(), kit:copy}))
+    .then(() => { toast('Saved preset: ' + name); $('presetName').value = ''; kit.name = name; $('kitName').value = name; save(); renderMyPresets(); })
+    .catch(() => toast('Could not save. Browser storage may be full or blocked.'));
+};
+$('presetName').addEventListener('keydown', e => { if (e.key === 'Enter') $('presetSave').click(); });
+renderMyPresets();
 $('presetStd').onclick = () => loadKit(presetKit('std'));
 $('presetBig').onclick = () => loadKit(presetKit('big'));
 $('presetMini').onclick = () => loadKit(presetKit('mini'));

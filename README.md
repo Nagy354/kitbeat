@@ -19,6 +19,7 @@ Built December 2026.
 - **Recording:** records your hits and the audio. Download a `.mid` (General MIDI drums, channel 10, tempo from the metronome) or the audio take.
 - **Works with [Chartbeat](https://github.com/Nagy354/chartbeat):** a recorded MIDI can be turned straight into a Clone Hero chart.
 - **Kit files:** the kit saves in the browser automatically; export and import kits (samples included) as `.kitbeat.json`.
+- **My presets:** save any number of your own kits in the browser (samples included) and switch between them in one click.
 - **Presets:** my own setup (default), standard kit, big kit, practice pad.
 
 ## Default keys
