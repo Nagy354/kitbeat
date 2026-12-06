@@ -529,7 +529,7 @@ function renderShared() {
     d.querySelector('button').onclick = () => { kit.shared = kit.shared.filter(x => x !== g); save(); renderShared(); renderStage(); };
     kit.pads.forEach(p => {
       const l = document.createElement('label'); l.innerHTML = '<input type="checkbox"><span></span>';
-      l.querySelector('span').textContent = p.name; const c = l.querySelector('input'); c.checked = g.pads.includes(p.id);
+      l.querySelector('span').textContent = p.name + (p.keys.length ? ` (${p.keys.map(keyName).join('/')})` : ''); const c = l.querySelector('input'); c.checked = g.pads.includes(p.id);
       c.onchange = () => { g.pads = c.checked ? [...g.pads, p.id] : g.pads.filter(x => x !== p.id); if (!g.pads.includes(g.last)) g.last = g.pads[0] || null; save(); renderStage(); };
       d.querySelector('.pl').appendChild(l);
     });
