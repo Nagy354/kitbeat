@@ -11,7 +11,8 @@ Built December 2026.
 - **Your own kit layout:** add, remove, drag and resize pieces (kick, snare, hi-hats, up to five toms, crashes, ride and bell, china, splash, cowbell, clap, rim).
 - **Realistic sounds:** a recorded acoustic kit with five velocity layers per drum, so soft and hard hits sound different. Switch to synthesized sounds any time, or load your own sample file on any pad. Volume, pitch, color and look per pad.
 - **Dynamics:** hit near a pad's center for louder hits, hold Shift with a key for ghost notes, and an electronic kit sends real velocity.
-- **Key mapping:** give any pad one or more keys. No two pads share a key.
+- **Key mapping:** give any pad one or more keys.
+- **Shared keys:** one key plays whichever of its pads you hit last, like a hand moving between drums. With F = high tom, H = low tom and G shared, F→G plays the high tom twice and H→G plays the low tom twice.
 - **Electronic kit / MIDI input:** connect a MIDI drum kit (Chrome or Edge). Pads respond to General MIDI drum notes, or use "Learn from kit" to map any note.
 - **Hi-hat choke:** pads in the same choke group cut each other off, like closing an open hi-hat.
 - **Play-along:** load any audio file, change speed without changing pitch, loop an A–B section, metronome with tap tempo.
@@ -24,7 +25,7 @@ Built December 2026.
 
 | Pad | Key | Pad | Key |
 |---|---|---|---|
-| Kick | B | Toms (high → floor) | F, G, H |
+| Kick | B | High tom / Low tom | F / H, G shared |
 | Snare | V / C | Crash / Crash 2 | U / E |
 | Hi-hat closed | N / X | Splash | Y |
 | Hi-hat open | M / Z | Ride / Bell | S / A |
