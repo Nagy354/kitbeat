@@ -88,7 +88,7 @@ h3:first-child{margin-top:0}
   <div class="seg"><button id="modePlay" class="on">Play</button><button id="modeEdit">Edit layout</button></div>
   <select id="addPiece" title="Add a kit piece"><option value="">+ Add piece</option></select>
   <label class="inl">Master <input type="range" id="master" min="0" max="1.5" step="0.01" value="0.9"></label>
-  <label class="inl">Sounds <select id="soundSet"><option value="acoustic">Recorded kit</option><option value="synth">Synth</option></select></label>
+  <label class="inl">Sounds <select id="soundSet"><option value="acoustic">Kit sounds</option><option value="synth">Synth</option></select></label>
   <label class="inl">Reverb <input type="range" id="reverb" min="0" max="1" step="0.01" value="0.18"></label>
   <span class="spacer"></span>
   <button id="midiBtn" title="Use an electronic drum kit or MIDI controller"><span class="dot" id="midiDot"></span>MIDI in</button>
@@ -159,7 +159,7 @@ h3:first-child{margin-top:0}
   <h2>Kitbeat</h2>
   <ul>
     <li><b>Play</b>: press a pad's key, click or tap a pad, or hit an electronic kit (MIDI in). Hitting near the center of a pad plays louder. Hold Shift while pressing a key for a soft hit (ghost notes).</li>
-    <li><b>Sounds</b>: "Recorded kit" uses real drum recordings with five velocity layers; "Synth" uses generated sounds.</li>
+    <li><b>Sounds</b>: "Kit sounds" plays each pad's recorded or custom sound; "Synth" switches every pad to generated sounds at once.</li>
     <li><b>Edit layout</b>: drag pads to move them, drag the orange dot to resize. Click a pad to change its sound, keys, volume, pitch, color and MIDI note.</li>
     <li><b>Custom sounds</b>: in the Pad tab choose "Custom sample" and load any audio file.</li>
     <li><b>Play-along</b>: load any song, slow it down, loop a section, use the metronome.</li>
@@ -365,19 +365,30 @@ const ACOUSTIC = {kick:'kick', snare:'snare', rim:'rim', clap:'clap', hhClosed:'
   ride:'ride', rideBell:'rideBell', splash:'splash', cowbell:'cowbell', china:['crash3', 0.8]};
 const ACOUSTIC_GAIN = {hhClosed:0.7, hhPedal:0.6, hhOpen:0.75, rim:0.8, ride:0.75, rideBell:0.7, splash:0.8, cowbell:0.6, clap:0.8, crash:0.9, crash2:0.9, china:0.85};
 const acousticCache = {};
+let decoderCtx = null;
+function decode(bin) {
+  if (ctx) return ctx.decodeAudioData(bin);
+  decoderCtx ||= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
+  return decoderCtx.decodeAudioData(bin);
+}
 function acousticSet(sound) {
-  const m = ACOUSTIC[sound]; if (!m || !ctx) return null;
+  const m = ACOUSTIC[sound]; if (!m) return null;
   const name = Array.isArray(m) ? m[0] : m;
   if (!acousticCache[name]) {
     acousticCache[name] = {layers:null};
-    Promise.all([1, 2, 3, 4, 5].map(i => fetch(`samples/${name}-${i}.flac`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b))))
+    Promise.all([1, 2, 3, 4, 5].map(i => fetch(`samples/${name}-${i}.flac`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => decode(b))))
       .then(l => { acousticCache[name].layers = l; })
       .catch(() => { acousticCache[name].failed = true; if (!acousticWarned) { acousticWarned = true; toast('Recorded sounds could not load here, so the synth sounds are used. Open the online version for the recorded kit.'); } });
   }
   return {set:acousticCache[name], rate:Array.isArray(m) ? m[1] : 1};
 }
 let acousticWarned = false;
-function preloadAcoustic() { if (kit.soundSet !== 'synth') kit.pads.forEach(p => acousticSet(p.sound)); }
+function preloadAcoustic() {
+  kit.pads.forEach(p => acousticSet(p.sound));
+  // then the rest in the background, so changing a pad's sound is instant too
+  const rest = () => Object.keys(ACOUSTIC).forEach(acousticSet);
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(rest);
+}
 function play(pad, vel, t) {
   const v = ctx.createGain(); v.gain.value = Math.pow(vel / 127, 1.4) * pad.volume;
   v.connect(busIn);
@@ -386,11 +397,14 @@ function play(pad, vel, t) {
     list.forEach(g => { try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.012); } catch (e) {} });
     chokeVoices[pad.choke] = [v];
   }
-  if (pad.sound === 'sample') {
+  if (kit.soundSet === 'synth') {
+    const snd = pad.sound === 'sample' ? (PIECES[pad.piece] || {}).sound : pad.sound;
+    (SYNTH[snd] || SYNTH.snare)(t, v, pad.sound === 'sample' ? 1 : pad.pitch);
+  } else if (pad.sound === 'sample') {
     const b = buffers[pad.id]; if (!b) return;
     const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = pad.pitch; s.connect(v); s.start(t);
   } else {
-    const a = kit.soundSet !== 'synth' && acousticSet(pad.sound);
+    const a = acousticSet(pad.sound);
     if (a && a.set.layers) {
       const layer = a.set.layers[Math.min(4, Math.floor((vel - 1) / 25.6))];
       v.gain.value = (0.55 + 0.45 * vel / 127) * pad.volume * (ACOUSTIC_GAIN[pad.sound] || 1);
@@ -400,10 +414,10 @@ function play(pad, vel, t) {
   }
 }
 async function loadSample(pad) {
-  if (!ctx || pad.sound !== 'sample' || !pad.sampleData) return;
+  if (pad.sound !== 'sample' || !pad.sampleData) return;
   try {
     const bin = await (await fetch(pad.sampleData)).arrayBuffer();
-    buffers[pad.id] = await ctx.decodeAudioData(bin);
+    buffers[pad.id] = await decode(bin);
   } catch (e) { toast('Could not decode the sample for ' + pad.name); }
 }
 
@@ -643,7 +657,7 @@ $('addPiece').onchange = e => {
   toast(`${p.name} added. Drag it into place, then add a key.`);
 };
 $('master').oninput = e => { kit.master = +e.target.value; applyMix(); save(); };
-$('soundSet').onchange = e => { kit.soundSet = e.target.value; e.target.blur(); if (ctx) preloadAcoustic(); save(); };
+$('soundSet').onchange = e => { kit.soundSet = e.target.value; e.target.blur(); save(); };
 $('reverb').oninput = e => { kit.reverb = +e.target.value; applyMix(); save(); };
 $('helpBtn').onclick = () => $('help').classList.add('show');
 $('helpClose').onclick = () => { $('help').classList.remove('show'); ensureAudio(); try { localStorage.setItem('kitbeat.seenHelp', '1'); } catch (e) {} };
@@ -821,7 +835,7 @@ function loadKit(k) {
   kit.shared ||= []; kit.shared.forEach(g => { g.pads = g.pads.filter(id => kit.pads.some(p => p.id === id)); });
   $('master').value = kit.master ?? 0.9; $('reverb').value = kit.reverb ?? 0.18; $('kitName').value = kit.name || '';
   kit.master = +$('master').value; kit.reverb = +$('reverb').value;
-  applyMix(); kit.pads.forEach(loadSample); if (ctx) preloadAcoustic(); renderShared(); renderStage(); renderPadPanel(); save();
+  applyMix(); kit.pads.forEach(loadSample); preloadAcoustic(); renderShared(); renderStage(); renderPadPanel(); save();
 }
 $('sharedAdd').onclick = () => { listenKey = listenKey === 'shared' ? null : 'shared'; $('sharedAdd').blur(); renderShared(); };
 $('kitName').oninput = e => { kit.name = e.target.value; save(); };
