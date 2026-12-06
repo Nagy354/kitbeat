@@ -410,7 +410,13 @@ function hit(pad, vel) {
   play(pad, vel, t);
   flash(pad.id);
   if (rec.on) rec.hits.push({t:t - rec.t0, id:pad.id, note:pad.note, vel:Math.round(vel)});
-  (kit.shared || []).forEach(g => { if (g.pads.includes(pad.id)) g.last = pad.id; });
+  // Shared keys follow the last pad hit in their group. A hand hit anywhere else (snare, cymbals…) sends them back to
+  // the group's first pad, the way a hand coming from the snare reaches the high tom first. Feet (kick, hi-hat pedal) don't.
+  const foot = pad.sound === 'kick' || pad.sound === 'hhPedal' || pad.piece === 'kick' || pad.piece === 'hhPedal';
+  (kit.shared || []).forEach(g => {
+    if (g.pads.includes(pad.id)) g.last = pad.id;
+    else if (!foot && g.reset !== false) g.last = g.pads[0] || null;
+  });
 }
 function flash(id) {
   const el = document.querySelector(`.pad[data-id="${id}"]`); if (!el) return;
@@ -524,7 +530,9 @@ function renderShared() {
   if (!kit.shared.length) box.innerHTML = '<div class="hint">No shared keys.</div>';
   kit.shared.forEach(g => {
     const d = document.createElement('div'); d.className = 'shared';
-    d.innerHTML = `<div class="top"><b></b><span class="hint" style="margin:0;flex:1">plays the last hit of:</span><button title="Remove">×</button></div><div class="pl"></div>`;
+    d.innerHTML = `<div class="top"><b></b><span class="hint" style="margin:0;flex:1">plays the last hit of:</span><button title="Remove">×</button></div><div class="pl"></div><label class="inl" style="margin-top:8px"><input type="checkbox" class="rs"> Go back to the first ticked pad after hitting other drums or cymbals</label>`;
+    const rs = d.querySelector('.rs'); rs.checked = g.reset !== false;
+    rs.onchange = () => { g.reset = rs.checked; save(); };
     d.querySelector('b').textContent = keyName(g.code);
     d.querySelector('button').onclick = () => { kit.shared = kit.shared.filter(x => x !== g); save(); renderShared(); renderStage(); };
     kit.pads.forEach(p => {
