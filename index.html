@@ -882,7 +882,7 @@ let saved = null;
 try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
 // A kit file at kits/default.kitbeat.json becomes the site's default kit when it exists
 const DEFAULT_KIT_URL = 'kits/default.kitbeat.json';
-function fetchDefaultKit() { return fetch(DEFAULT_KIT_URL).then(r => { if (!r.ok) throw 0; return r.json(); }).then(k => { if (!Array.isArray(k.pads)) throw 0; delete k.kitbeat; return k; }); }
+function fetchDefaultKit() { return fetch(DEFAULT_KIT_URL, {cache:'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(k => { if (!Array.isArray(k.pads)) throw 0; delete k.kitbeat; return k; }); }
 loadKit(saved && Array.isArray(saved.pads) ? saved : presetKit('mine'));
 fetchDefaultKit().then(k => {
   $('presetDefault').hidden = false;
