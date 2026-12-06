@@ -533,7 +533,9 @@ window.addEventListener('keydown', e => {
     }
     const pad = kit.pads.find(p => p.id === listenKey);
     if (kit.shared.some(g => g.code === e.code)) { kit.shared = kit.shared.filter(g => g.code !== e.code); toast(`${keyName(e.code)} is no longer a shared key`); renderShared(); }
-    kit.pads.forEach(p => { if (p !== pad && p.keys.includes(e.code)) { p.keys = p.keys.filter(k => k !== e.code); toast(`${keyName(e.code)} moved from ${p.name}`); } });
+    // A key can play several pads at once (e.g. Q = kick + ride)
+    const also = kit.pads.filter(p => p !== pad && p.keys.includes(e.code)).map(p => p.name);
+    if (also.length) toast(`${keyName(e.code)} now plays ${[pad.name, ...also].join(' + ')}`);
     if (!pad.keys.includes(e.code)) pad.keys.push(e.code);
     listenKey = null; save(); renderStage(); renderPadPanel(); return;
   }
