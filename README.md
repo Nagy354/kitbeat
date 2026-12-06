@@ -9,7 +9,8 @@ Built December 2026.
 ## Features
 
 - **Your own kit layout:** add, remove, drag and resize pieces (kick, snare, hi-hats, up to five toms, crashes, ride and bell, china, splash, cowbell, clap, rim).
-- **Custom sounds:** every pad has a synthesized sound by default, or load your own sample file. Volume, pitch, color and look per pad.
+- **Realistic sounds:** a recorded acoustic kit with five velocity layers per drum, so soft and hard hits sound different. Switch to synthesized sounds any time, or load your own sample file on any pad. Volume, pitch, color and look per pad.
+- **Dynamics:** hit near a pad's center for louder hits, hold Shift with a key for ghost notes, and an electronic kit sends real velocity.
 - **Key mapping:** give any pad one or more keys. No two pads share a key.
 - **Electronic kit / MIDI input:** connect a MIDI drum kit (Chrome or Edge). Pads respond to General MIDI drum notes, or use "Learn from kit" to map any note.
 - **Hi-hat choke:** pads in the same choke group cut each other off, like closing an open hi-hat.
@@ -31,11 +32,15 @@ Built December 2026.
 
 ## Run locally
 
-It's a single `index.html` with no dependencies. Open it in a browser, or serve the folder:
+Serve the folder (the recorded sounds need a web server; opening `index.html` directly falls back to the synth sounds):
 
 ```
 python -m http.server
 ```
+
+## Credits
+
+Recorded drum sounds: [AVL-Drumkits](http://www.bandshed.net/avldrumkits/) by Glen MacArthur, CC-BY-SA 3.0. The trimmed FLAC versions in `samples/` are under the same license; see `samples/LICENSE.txt`.
 
 ## Tech
 

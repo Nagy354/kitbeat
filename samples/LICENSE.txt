@@ -1,0 +1,26 @@
+These samples come from AVL-Drumkits 1.1 (Black Pearl and Red Zeppelin kits).
+
+Created by: Glen MacArthur 2015
+Website: http://www.bandshed.net/avldrumkits/
+Contact: info@bandshed.net
+License: CC-BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+
+Changes made for Kitbeat: leading silence and tails trimmed, cymbals shortened
+with a fade-out, each sound normalized (same gain for all five velocity layers),
+converted from WAV to FLAC, and files renamed. These modified samples are
+released under the same CC-BY-SA 3.0 license.
+
+Original license text from AVL-Drumkits:
+
+CC-BY-SA with the following exception:
+The by-sa condition is imperative if you modify the samples
+themselves or create new sample libraries with this licensed product.
+However, produced music and other non-sample-library works can be
+licensed freely.
+Attribution means keeping all authors information and this readme-file or
+its content in the release
+If you want to create a fork, a modified version, of this sample library
+you have to release and distribute it under a different name.
+
+The "china" pad uses crash3 (Paiste 2002 22") played back at a lower pitch,
+because AVL-Drumkits has no China cymbal.
