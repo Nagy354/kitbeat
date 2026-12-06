@@ -160,7 +160,7 @@ h3:first-child{margin-top:0}
 <div class="overlay" id="help"><div class="card">
   <h2>Kitbeat</h2>
   <ul>
-    <li><b>Play</b>: press a pad's key, click or tap a pad, or hit an electronic kit (MIDI in). Hitting near the center of a pad plays louder. Hold Shift while pressing a key for a soft hit (ghost notes). Tap Ctrl to grab (choke) the ringing cymbals; Ctrl + a drum's key plays a palm-muted hit.</li>
+    <li><b>Play</b>: press a pad's key, click or tap a pad, or hit an electronic kit (MIDI in). Hitting near the center of a pad plays louder. Hold Shift while pressing a key for a soft hit (ghost notes). Press Ctrl to grab (choke) the ringing cymbals; while Ctrl is held, hits are choked or palm-muted.</li>
     <li><b>Sounds</b>: "Kit sounds" plays each pad's recorded or custom sound; "Synth" switches every pad to generated sounds at once.</li>
     <li><b>Edit layout</b>: drag pads to move them, drag the orange dot to resize. Click a pad to change its sound, keys, volume, pitch, color and MIDI note.</li>
     <li><b>Custom sounds</b>: in the Pad tab choose "Custom sample" and load any audio file.</li>
@@ -538,15 +538,10 @@ window.addEventListener('keydown', e => {
     listenKey = null; save(); renderStage(); renderPadPanel(); return;
   }
   if (e.repeat || typing() || e.metaKey || e.altKey) return;
-  if (e.key === 'Control') { ctrlAlone = true; return; }
-  if (e.ctrlKey) ctrlAlone = false;
-  // Ctrl tapped alone (on release): grab every ringing cymbal. Ctrl + cymbal key: grab that cymbal.
-  // Ctrl + drum key: palm-muted hit.
-  const act = p => {
-    if (!e.ctrlKey) hit(p, keyVel());
-    else if (p.shape === 'cymbal') grab(p);
-    else hit(p, keyVel(), true);
-  };
+  // Ctrl down = hand grabs the cymbals: everything ringing stops at once. While Ctrl is held,
+  // any hit is choked/muted: a cymbal gives a short choked crash, a drum a palm-muted hit.
+  if (e.key === 'Control') { kit.pads.forEach(p => { if (p.shape === 'cymbal') grab(p); }); return; }
+  const act = p => hit(p, keyVel(), e.ctrlKey);
   let any = false;
   kit.pads.forEach(p => { if (p.keys.includes(e.code)) { act(p); any = true; } });
   kit.shared.forEach(g => {
@@ -556,12 +551,6 @@ window.addEventListener('keydown', e => {
   });
   if (any) e.preventDefault();
 });
-let ctrlAlone = false;
-window.addEventListener('keyup', e => {
-  if (e.key === 'Control' && ctrlAlone && !typing()) kit.pads.forEach(p => { if (p.shape === 'cymbal') grab(p); });
-  if (e.key === 'Control') ctrlAlone = false;
-});
-window.addEventListener('blur', () => { ctrlAlone = false; });
 function grab(pad) {
   ensureAudio();
   const t = ctx.currentTime; choke(pad, t);
