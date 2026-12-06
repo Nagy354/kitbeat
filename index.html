@@ -134,7 +134,7 @@ h3:first-child{margin-top:0}
     <div class="btns"><button id="kitExport">Export kit file</button><button id="kitImport">Import kit file</button><input type="file" id="kitFile" accept=".json,application/json" hidden></div>
     <div class="hint">Your kit saves in this browser automatically. Export it to keep a copy, share it, or move it to another computer. Custom samples are included in the file.</div>
     <h3>Presets</h3>
-    <div class="btns"><button id="presetStd">Standard kit</button><button id="presetBig">Big kit</button><button id="presetMini">Practice pad</button></div>
+    <div class="btns"><button id="presetMine">My setup</button><button id="presetStd">Standard kit</button><button id="presetBig">Big kit</button><button id="presetMini">Practice pad</button></div>
     <div class="hint">Loading a preset replaces the current kit. Export first if you want to keep it.</div>
   </div>
 </aside>
@@ -184,8 +184,14 @@ const PIECES = {
   clap:     {name:'Clap',     sound:'clap',     note:39, shape:'drum',   color:'#6b5bd6', size:9},
   custom:   {name:'Custom',   sound:'sample',   note:60, shape:'drum',   color:'#2f8f83', size:10}
 };
-// [piece, x%, y%, keys]
+// [piece, x%, y%, keys, overrides]
 const PRESETS = {
+  mine:{name:"Nagy's kit", pads:[
+    ['crash',30,18,['KeyU']],['splash',47,14,['KeyY']],['rideBell',62,10,['KeyA']],['ride',70,30,['KeyS']],
+    ['crash2',85,20,['KeyE'],{name:'Crash 2'}],['china',92,48,['KeyR']],
+    ['hhOpen',10,30,['KeyM','KeyZ'],{size:10}],['hhClosed',17,52,['KeyN','KeyX']],['rim',8,72,['KeyD'],{size:7}],
+    ['snare',32,62,['KeyV','KeyC']],['tom1',46,36,['KeyF'],{name:'Tom'}],['tom2',62,52,['KeyG'],{name:'Tom'}],
+    ['floor',77,70,['KeyH'],{name:'Tom'}],['rim',91,75,['KeyJ'],{size:7}],['kick',52,78,['KeyB']]]},
   std:{name:'Standard kit', pads:[
     ['crash',22,20,['KeyE']],['hhClosed',11,47,['KeyD']],['hhOpen',13,75,['KeyS']],
     ['snare',28,64,['KeyF']],['tom1',39,34,['KeyG']],['tom2',54,34,['KeyH']],
@@ -217,7 +223,7 @@ function makePad(piece, x, y, keys) {
 }
 function presetKit(key) {
   const pr = PRESETS[key];
-  return {name:pr.name, master:0.9, reverb:0.18, pads:pr.pads.map(([pc, x, y, k]) => makePad(pc, x, y, k))};
+  return {name:pr.name, master:0.9, reverb:0.18, pads:pr.pads.map(([pc, x, y, k, o]) => Object.assign(makePad(pc, x, y, k), o || {}))};
 }
 
 // ---------- audio ----------
@@ -713,6 +719,7 @@ $('kitFile').onchange = e => {
     .catch(() => toast('That file is not a Kitbeat kit.'));
   e.target.value = '';
 };
+$('presetMine').onclick = () => loadKit(presetKit('mine'));
 $('presetStd').onclick = () => loadKit(presetKit('std'));
 $('presetBig').onclick = () => loadKit(presetKit('big'));
 $('presetMini').onclick = () => loadKit(presetKit('mini'));
@@ -720,7 +727,7 @@ $('presetMini').onclick = () => loadKit(presetKit('mini'));
 // ---------- start ----------
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
-loadKit(saved && Array.isArray(saved.pads) ? saved : presetKit('std'));
+loadKit(saved && Array.isArray(saved.pads) ? saved : presetKit('mine'));
 let seen = false; try { seen = !!localStorage.getItem('kitbeat.seenHelp'); } catch (e) {}
 if (!seen) $('help').classList.add('show');
 window.addEventListener('pointerdown', () => ensureAudio(), {once:true});

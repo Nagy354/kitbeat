@@ -17,17 +17,17 @@ Built December 2026.
 - **Recording:** records your hits and the audio. Download a `.mid` (General MIDI drums, channel 10, tempo from the metronome) or the audio take.
 - **Works with [Chartbeat](https://github.com/Nagy354/chartbeat):** a recorded MIDI can be turned straight into a Clone Hero chart.
 - **Kit files:** the kit saves in the browser automatically; export and import kits (samples included) as `.kitbeat.json`.
-- **Presets:** standard kit, big kit, practice pad.
+- **Presets:** my own setup (default), standard kit, big kit, practice pad.
 
-## Default keys (standard kit)
+## Default keys
 
 | Pad | Key | Pad | Key |
 |---|---|---|---|
-| Kick | Space / B | Tom 1 | G |
-| Snare | F | Tom 2 | H |
-| Hi-hat closed | D | Floor tom | J |
-| Hi-hat open | S | Crash | E |
-| Splash | R | Ride | U |
+| Kick | B | Toms (high → floor) | F, G, H |
+| Snare | V / C | Crash / Crash 2 | U / E |
+| Hi-hat closed | N / X | Splash | Y |
+| Hi-hat open | M / Z | Ride / Bell | S / A |
+| Rims | D, J | China | R |
 
 ## Run locally
 
