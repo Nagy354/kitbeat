@@ -10,6 +10,7 @@ Built December 2026.
 
 - **Your own kit layout:** add, remove, drag and resize pieces (kick, snare, hi-hats, up to five toms, crashes, ride and bell, china, splash, cowbell, clap, rim).
 - **Realistic sounds:** a recorded acoustic kit with five velocity layers per drum, so soft and hard hits sound different. Switch to synthesized sounds any time, or load your own sample file on any pad. Volume, pitch, color and look per pad.
+- **Accents:** every other hit on the same pad is a little softer (adjustable, 10% by default), so grooves don't sound machine-gunned.
 - **Dynamics:** hit near a pad's center for louder hits, hold Shift with a key for ghost notes, press Ctrl to grab ringing cymbals (hits while it's held are choked or palm-muted), and an electronic kit sends real velocity.
 - **Key mapping:** give any pad one or more keys, and give one key to several pads to play them together (e.g. Q = kick + ride).
 - **Shared keys:** one key plays whichever of its pads you hit last, like a hand moving between drums. With F = high tom, H = low tom and G shared, F→G plays the high tom twice and H→G plays the low tom twice.

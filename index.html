@@ -143,6 +143,9 @@ h3:first-child{margin-top:0}
     <div class="row"><label>Kit name</label><input type="text" id="kitName"></div>
     <div class="btns"><button id="kitExport">Export kit file</button><button id="kitImport">Import kit file</button><input type="file" id="kitFile" accept=".json,application/json" hidden></div>
     <div class="hint">Your kit saves in this browser automatically. Export it to keep a copy, share it, or move it to another computer. Custom samples are included in the file.</div>
+    <h3>Dynamics</h3>
+    <div class="row"><label>Accents</label><input type="range" id="accent" min="0" max="0.3" step="0.01"><span class="val" id="accentV"></span></div>
+    <div class="hint">Every other hit on the same pad is this much softer, like a drummer's natural strong-weak pattern (keyboard and mouse; an electronic kit uses its own velocity). The pattern restarts on a strong hit after a pause.</div>
     <h3>Shared keys</h3>
     <div class="hint">A shared key plays whichever of its pads you hit last, like a hand moving between drums. Example: F = high tom, H = low tom, G shared. F then G plays the high tom twice; H then G plays the low tom twice.</div>
     <div id="sharedList"></div>
@@ -248,7 +251,7 @@ function presetKit(key) {
   const byTag = t => (pads.find(p => p.tag === t) || {}).id;
   const shared = (pr.shared || []).map(([code, tags]) => ({code, pads:tags.map(byTag), last:byTag(tags[0])}));
   pads.forEach(p => delete p.tag);
-  return {name:pr.name, master:0.9, reverb:0.12, soundSet:'acoustic', pads, shared};
+  return {name:pr.name, master:0.9, reverb:0.12, soundSet:'acoustic', accent:0.1, pads, shared};
 }
 
 // ---------- audio ----------
@@ -497,7 +500,7 @@ stage.addEventListener('pointerdown', e => {
   if (mode === 'play') {
     const r = el.getBoundingClientRect();
     const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2);
-    hit(pad, Math.max(40, Math.min(127, 127 - dist * 70 + (Math.random() - 0.5) * 10)));
+    hit(pad, accentVel(pad, Math.max(40, Math.min(127, 127 - dist * 70 + (Math.random() - 0.5) * 10))));
     if (selId !== pad.id) { selId = pad.id; document.querySelectorAll('.pad.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); renderPadPanel(); }
     return;
   }
@@ -543,7 +546,7 @@ window.addEventListener('keydown', e => {
   // Ctrl down = hand grabs the cymbals: everything ringing stops at once. While Ctrl is held,
   // any hit is choked/muted: a cymbal gives a short choked crash, a drum a palm-muted hit.
   if (e.key === 'Control') { kit.pads.forEach(p => { if (p.shape === 'cymbal') grab(p); }); return; }
-  const act = p => hit(p, keyVel(), e.ctrlKey);
+  const act = p => hit(p, accentVel(p, keyVel()), e.ctrlKey);
   let any = false;
   kit.pads.forEach(p => { if (p.keys.includes(e.code)) { act(p); any = true; } });
   kit.shared.forEach(g => {
@@ -591,6 +594,16 @@ function renderShared() {
 const keyVel = () => Math.round((e => e.shiftKey ? 70 : 110)(lastKey) + (Math.random() - 0.5) * 24);
 let lastKey = {};
 window.addEventListener('keydown', e => { lastKey = e; }, true);
+
+// Strong-weak pattern: odd hits on a pad at full strength, even hits softer by kit.accent
+const accentState = {};
+function accentVel(pad, vel) {
+  const now = performance.now(), st = accentState[pad.id] || (accentState[pad.id] = {n:0, t:0});
+  if (now - st.t > 1000) st.n = 0;        // a pause restarts the pattern on a strong hit
+  st.t = now;
+  const v = st.n++ % 2 ? vel * (1 - (kit.accent ?? 0.1)) : vel;
+  return Math.max(1, Math.min(127, Math.round(v)));
+}
 
 // ---------- pad panel ----------
 function renderPadPanel() {
@@ -856,11 +869,13 @@ function loadKit(k) {
     if (p.sound === 'tom') { const q = p.pitch; p.sound = q >= 1.3 ? 'tomHigh' : q >= 1.1 ? 'tomMid' : q >= 0.9 ? 'tomLow' : q >= 0.72 ? 'floor' : 'floor2'; p.pitch = 1; }
     if (p.piece === 'crash2' && p.sound === 'crash') { p.sound = 'crash2'; p.pitch = 1; } });
   kit.soundSet ||= 'acoustic'; $('soundSet').value = kit.soundSet;
+  kit.accent ??= 0.1; $('accent').value = kit.accent; $('accentV').textContent = Math.round(kit.accent * 100) + '%';
   kit.shared ||= []; kit.shared.forEach(g => { g.pads = g.pads.filter(id => kit.pads.some(p => p.id === id)); });
   $('master').value = kit.master ?? 0.9; $('reverb').value = kit.reverb ?? 0.18; $('kitName').value = kit.name || '';
   kit.master = +$('master').value; kit.reverb = +$('reverb').value;
   applyMix(); kit.pads.forEach(loadSample); preloadAcoustic(); renderShared(); renderStage(); renderPadPanel(); save();
 }
+$('accent').oninput = e => { kit.accent = +e.target.value; $('accentV').textContent = Math.round(kit.accent * 100) + '%'; save(); };
 $('sharedAdd').onclick = () => { listenKey = listenKey === 'shared' ? null : 'shared'; $('sharedAdd').blur(); renderShared(); };
 $('kitName').oninput = e => { kit.name = e.target.value; save(); };
 $('kitExport').onclick = () => download(new Blob([JSON.stringify({kitbeat:1, ...kit}, null, 1)], {type:'application/json'}), safeName() + '.kitbeat.json');
