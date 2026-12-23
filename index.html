@@ -544,7 +544,7 @@ function renderStage() {
 }
 function positionPad(p) {
   const el = document.querySelector(`.pad[data-id="${p.id}"]`); if (!el) return;
-  el.style.width = p.size + '%'; el.style.left = (p.x - p.size / 2) + '%'; el.style.top = (p.y - p.size * 0.8) + '%';
+  el.style.setProperty('--s', p.size); el.style.width = p.size + '%'; el.style.left = (p.x - p.size / 2) + '%'; el.style.top = (p.y - p.size * 0.8) + '%';
 }
 
 // pointer: play or edit
