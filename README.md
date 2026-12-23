@@ -23,7 +23,7 @@ Built December 2026.
 - **Works with [Chartbeat](https://github.com/Nagy354/chartbeat):** a recorded MIDI can be turned straight into a Clone Hero chart.
 - **Kit files:** the kit saves in the browser automatically; export and import kits (samples included) as `.kitbeat.json`.
 - **My presets:** save any number of your own kits in the browser (samples included) and switch between them in one click.
-- **Presets:** my own setup (default), standard kit, big kit, practice pad.
+- **Presets:** the default kit, my own setup, a standard kit, a big kit, a practice pad, and the Sensen kit, whose drums were cut out of a song.
 - **Carpets:** pick what the kit stands on in the Kit tab. A kilim, a Persian rug, a megamendung batik, tatami, a checkerboard, a toy town, the seventies, a black drum mat or the bare floor.
 
 ## Default keys
@@ -55,6 +55,8 @@ python -m http.server
 Recorded drum sounds: [AVL-Drumkits](http://www.bandshed.net/avldrumkits/) by Glen MacArthur, CC-BY-SA 3.0. The trimmed FLAC versions in `samples/` are under the same license; see `samples/LICENSE.txt`.
 
 The samples inside the default kit (`kits/default.kitbeat.json`) come from a fan-made custom kit for the Real Drum app and are not covered by that license.
+
+The samples inside the Sensen kit (`kits/sensen.kitbeat.json`) were cut out of the drum track of a song called "Sensen", except the ride, which comes from the same fan-made kit. They are not covered by that license either.
 
 ## Tech
 

@@ -215,7 +215,7 @@ input[type=checkbox]{accent-color:var(--ink)}
     <div id="sharedList"></div>
     <div class="btns"><button id="sharedAdd">Add a shared key</button></div>
     <h3>Presets</h3>
-    <div class="btns"><button id="presetDefault" hidden>Default kit</button><button id="presetMine">My setup</button><button id="presetStd">Standard kit</button><button id="presetBig">Big kit</button><button id="presetMini">Practice pad</button></div>
+    <div class="btns"><button id="presetDefault" hidden>Default kit</button><button id="presetSensen">Sensen kit</button><button id="presetMine">My setup</button><button id="presetStd">Standard kit</button><button id="presetBig">Big kit</button><button id="presetMini">Practice pad</button></div>
     <div class="hint">Loading a preset replaces the current kit. Save it below first if you want to keep it.</div>
     <h3>My presets</h3>
     <div class="row"><input type="text" id="presetName" placeholder="Preset name"><button id="presetSave">Save current kit</button></div>
@@ -1019,7 +1019,13 @@ let saved = null;
 try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
 // A kit file at kits/default.kitbeat.json becomes the site's default kit when it exists
 const DEFAULT_KIT_URL = 'kits/default.kitbeat.json';
-function fetchDefaultKit() { return fetch(DEFAULT_KIT_URL, {cache:'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(k => { if (!Array.isArray(k.pads)) throw 0; delete k.kitbeat; return k; }); }
+function fetchKit(url) { return fetch(url, {cache:'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(k => { if (!Array.isArray(k.pads)) throw 0; delete k.kitbeat; return k; }); }
+const fetchDefaultKit = () => fetchKit(DEFAULT_KIT_URL);
+// Drums and cymbals cut out of a song called "Sensen"
+$('presetSensen').onclick = () => {
+  toast('Loading the Sensen kit');
+  fetchKit('kits/sensen.kitbeat.json').then(k => { loadKit(k); toast('Kit loaded: ' + k.name); }).catch(() => toast('Could not load the Sensen kit. Check your connection and try again.'));
+};
 loadKit(saved && Array.isArray(saved.pads) ? saved : presetKit('mine'));
 fetchDefaultKit().then(k => {
   $('presetDefault').hidden = false;
