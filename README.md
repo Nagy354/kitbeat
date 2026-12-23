@@ -24,6 +24,7 @@ Built December 2026.
 - **Kit files:** the kit saves in the browser automatically; export and import kits (samples included) as `.kitbeat.json`.
 - **My presets:** save any number of your own kits in the browser (samples included) and switch between them in one click.
 - **Presets:** my own setup (default), standard kit, big kit, practice pad.
+- **Carpets:** pick what the kit stands on in the Kit tab. A kilim, a Persian rug, a megamendung batik, tatami, a checkerboard, a toy town, the seventies, a black drum mat or the bare floor.
 
 ## Default keys
 
@@ -57,4 +58,4 @@ The samples inside the default kit (`kits/default.kitbeat.json`) come from a fan
 
 ## Tech
 
-Plain HTML, CSS and JavaScript. Web Audio API for synthesis, samples, reverb and mixing; Web MIDI for drum-kit input; MediaRecorder for audio capture; a small built-in Standard MIDI File writer for export. The drums, cymbals and rug are drawn with code, there are no photos. The tape labels use [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) (Apache 2.0).
+Plain HTML, CSS and JavaScript. Web Audio API for synthesis, samples, reverb and mixing; Web MIDI for drum-kit input; MediaRecorder for audio capture; a small built-in Standard MIDI File writer for export. The drums, cymbals and carpets are drawn with code, there are no photos. The tape labels use [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) (Apache 2.0).
