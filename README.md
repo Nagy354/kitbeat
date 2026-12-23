@@ -33,6 +33,8 @@ Built December 2026.
 | Hi-hat open | M / Z | Ride / Bell | S / A |
 | Rims | D, J | China | R |
 
+Mid tom and Low snare have no key by default; click them, or give them a key in the Pad tab.
+
 ## Custom default kit
 
 Put a kit file exported from Kitbeat at `kits/default.kitbeat.json` and it becomes the kit new visitors start with. A "Default kit" button also appears under Presets.
@@ -49,6 +51,8 @@ python -m http.server
 
 Recorded drum sounds: [AVL-Drumkits](http://www.bandshed.net/avldrumkits/) by Glen MacArthur, CC-BY-SA 3.0. The trimmed FLAC versions in `samples/` are under the same license; see `samples/LICENSE.txt`.
 
+The samples inside the default kit (`kits/default.kitbeat.json`) come from a fan-made custom kit for the Real Drum app and are not covered by that license.
+
 ## Tech
 
-Plain HTML, CSS and JavaScript. Web Audio API for synthesis, samples, reverb and mixing; Web MIDI for drum-kit input; MediaRecorder for audio capture; a small hand-written Standard MIDI File writer for export.
+Plain HTML, CSS and JavaScript. Web Audio API for synthesis, samples, reverb and mixing; Web MIDI for drum-kit input; MediaRecorder for audio capture; a small built-in Standard MIDI File writer for export.
