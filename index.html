@@ -101,7 +101,7 @@ aside::before{left:-26px;rotate:-31deg}aside::after{right:-19px;rotate:29deg}
 .tab.on{display:block}
 .row{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .row>label:first-child{width:78px;flex:none;font-size:13px}
-.row input[type=range]{flex:1;width:auto}
+.row input[type=range]{flex:1;width:auto;min-width:0}
 .row input[type=text],.row select{flex:1;min-width:0}
 .row .val{width:42px;text-align:right;font-size:13px}
 h3{margin:20px 0 7px;font:400 18px/1.2 Marker,cursive}
@@ -142,7 +142,7 @@ input[type=checkbox]{accent-color:var(--ink)}
 .card li b:first-child{font:400 17px/1.2 Marker,cursive}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#a59c83;margin-right:7px}
 .dot.ok{background:var(--ok)}
-@media (max-width:820px){body{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;overflow:auto;height:auto;min-height:100vh}header{grid-column:1;padding:10px 10px 0;gap:8px}.logo{font-size:24px}main{padding:12px 8px 8px}.stage{width:100%}aside{margin:18px 12px 20px;min-height:50vh}aside::before{left:-8px}aside::after{right:-8px}.pad .nm{font-size:clamp(7px,1.700cqw,16px)}.pad .ky,.pad .sh{font-size:clamp(8px,1.900cqw,18px)}}
+@media (max-width:820px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;overflow:auto;height:auto;min-height:100vh}header{grid-column:1;padding:10px 10px 0;gap:8px}.logo{font-size:24px}main{padding:12px 8px 8px}.stage{width:100%}aside{margin:18px 12px 20px;min-height:50vh}aside::before{left:-8px}aside::after{right:-8px}.pad .nm{font-size:clamp(7px,1.700cqw,16px)}.pad .ky,.pad .sh{font-size:clamp(8px,1.900cqw,18px)}}
 @media (prefers-reduced-motion:reduce){.pad.cymbal{transition:none}.pad.cymbal.hit{transform:none}}
 </style>
 </head>
