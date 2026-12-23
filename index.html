@@ -48,9 +48,11 @@ header input[type=range]{accent-color:var(--gaffer)}
 .seg{display:flex;gap:4px}
 .spacer{flex:1}
 main{position:relative;display:flex;align-items:center;justify-content:center;padding:16px 18px 20px 20px;overflow:hidden;min-height:0}
-.stage{container-type:inline-size;position:relative;aspect-ratio:16/10;width:min(100%,calc((100vh - 104px)*1.6));background:url(rug.svg) center/100% 100%;filter:drop-shadow(0 5px 7px #0009);touch-action:none;user-select:none;-webkit-user-select:none}
+.stage{container-type:inline-size;position:relative;aspect-ratio:16/10;width:min(100%,calc((100vh - 104px)*1.6));background:url(rug.webp) center/100% 100%;touch-action:none;user-select:none;-webkit-user-select:none}
+/* each pad on its own layer, so a hit never repaints the rug */
+.stage::after{content:"";position:absolute;inset:0 2.3%;z-index:-1;box-shadow:0 5px 12px #000a}
 .stage.edit::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff2e 1px,#0000 1px),linear-gradient(90deg,#ffffff2e 1px,#0000 1px);background-size:5% 8%;pointer-events:none}
-.pad{position:absolute;aspect-ratio:1;min-height:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25cqw;cursor:pointer;box-shadow:0 .7cqw 1.300cqw #000a,0 .15cqw .3cqw #0008;transition:scale .05s}
+.pad{will-change:transform;position:absolute;aspect-ratio:1;min-height:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25cqw;cursor:pointer;box-shadow:0 .7cqw 1.300cqw #000a,0 .15cqw .3cqw #0008;transition:scale .05s}
 /* drum: coated head, chrome hoop, lugs, and the shell colour showing outside the hoop */
 .pad.drum{--head:#efebe0;--glow:#fff;--print:#1d1a14;background:
   radial-gradient(closest-side,#0000 75%,#0005 80.500%,#0000 82%),
