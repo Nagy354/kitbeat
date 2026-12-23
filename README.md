@@ -4,6 +4,8 @@ A customizable virtual drum kit that runs in the browser. Build your own kit, pl
 
 **Play it:** https://nagy354.github.io/kitbeat/
 
+![The kit seen from above on its stage rug, with each key written on masking tape](og-image.jpg)
+
 Built December 2026.
 
 ## Features
@@ -55,4 +57,4 @@ The samples inside the default kit (`kits/default.kitbeat.json`) come from a fan
 
 ## Tech
 
-Plain HTML, CSS and JavaScript. Web Audio API for synthesis, samples, reverb and mixing; Web MIDI for drum-kit input; MediaRecorder for audio capture; a small built-in Standard MIDI File writer for export.
+Plain HTML, CSS and JavaScript. Web Audio API for synthesis, samples, reverb and mixing; Web MIDI for drum-kit input; MediaRecorder for audio capture; a small built-in Standard MIDI File writer for export. The drums, cymbals and rug are drawn with CSS and SVG, no photos. The tape labels use [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) (Apache 2.0).
