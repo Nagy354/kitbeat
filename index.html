@@ -341,7 +341,7 @@ function ensureAudio() {
   const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   applyMix();
   kit.pads.forEach(loadSample);
-  preloadAcoustic();
+  loadKitSounds();
   if (audioEl.src && !songSrc) connectSong();
 }
 function impulse(sec) {
@@ -446,18 +446,22 @@ function acousticSet(sound) {
   const name = Array.isArray(m) ? m[0] : m;
   if (!acousticCache[name]) {
     acousticCache[name] = {layers:null};
-    Promise.all([1, 2, 3, 4, 5].map(i => fetch(`samples/${name}-${i}.flac`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => decode(b))))
+    acousticCache[name].ready = Promise.all([1, 2, 3, 4, 5].map(i => fetch(`samples/${name}-${i}.flac`, {priority:'low'}).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => decode(b))))
       .then(l => { acousticCache[name].layers = l; })
       .catch(() => { acousticCache[name].failed = true; if (!acousticWarned) { acousticWarned = true; toast('Recorded sounds could not load here, so the synth sounds are used. Open the online version for the recorded kit.'); } });
   }
   return {set:acousticCache[name], rate:Array.isArray(m) ? m[1] : 1};
 }
 let acousticWarned = false;
-function preloadAcoustic() {
-  kit.pads.forEach(p => acousticSet(p.sound));
-  // then the rest in the background, so changing a pad's sound is instant too
-  const rest = () => Object.keys(ACOUSTIC).forEach(acousticSet);
-  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(rest);
+// The page only loads the sounds this kit uses. The others follow when you open a menu where you could pick one
+function loadKitSounds() { if (!temporary) kit.pads.forEach(p => acousticSet(p.sound)); }
+function loadOtherSounds() { Object.keys(ACOUSTIC).forEach(acousticSet); }
+// Test hit for a sound that was just picked. If it's still loading, wait for it, but no longer than a second
+function preview(pad) {
+  const sound = pad.sound, a = kit.soundSet !== 'synth' && acousticSet(sound);
+  ensureAudio();
+  if (!a || a.set.layers || a.set.failed) return hit(pad, 110);
+  Promise.race([a.set.ready, new Promise(done => setTimeout(done, 1000))]).then(() => { if (pad.sound === sound) hit(pad, 110); });
 }
 const padVoices = {};          // pad id -> recent voice gains, for chokes
 function choke(pad, t) {
@@ -711,7 +715,8 @@ function renderPadPanel() {
     c.querySelector('b').onclick = () => { pad.midiIn = pad.midiIn.filter(x => x !== n); save(); renderPadPanel(); }; $('pMidi').appendChild(c); });
 
   $('pName').oninput = e => { pad.name = e.target.value; renderStage(); save(); };
-  $('pSound').onchange = e => { pad.sound = e.target.value; sRow(); save(); if (ctx && kit.soundSet !== 'synth') acousticSet(pad.sound); if (pad.sound === 'sample' && !pad.sampleData) $('pSampleFile').click(); else hit(pad, 110); };
+  $('pSound').onchange = e => { pad.sound = e.target.value; sRow(); save(); if (pad.sound === 'sample' && !pad.sampleData) $('pSampleFile').click(); else preview(pad); };
+  $('pSound').onpointerenter = $('pSound').onfocus = loadOtherSounds;
   $('pVol').oninput = e => { pad.volume = +e.target.value; showVals(); save(); };
   $('pPitch').oninput = e => { pad.pitch = +e.target.value; showVals(); save(); };
   $('pPitch').onchange = () => hit(pad, 110);
@@ -747,11 +752,12 @@ function showTab(t) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + t));
 }
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { showTab(b.dataset.tab); if (b.dataset.tab === 'kit') loadOtherSounds(); });
 function setMode(m) { mode = m; $('modePlay').classList.toggle('on', m === 'play'); $('modeEdit').classList.toggle('on', m === 'edit'); renderStage(); }
 $('modePlay').onclick = () => setMode('play');
 $('modeEdit').onclick = () => setMode('edit');
 Object.entries(PIECES).forEach(([k, v]) => { const o = document.createElement('option'); o.value = k; o.textContent = v.name; $('addPiece').appendChild(o); });
+$('addPiece').onpointerenter = $('addPiece').onfocus = loadOtherSounds;
 $('addPiece').onchange = e => {
   const k = e.target.value; if (!k) return;
   const p = makePad(k, 50, 45, []); kit.pads.push(p); selId = p.id;
@@ -923,14 +929,17 @@ $('expAudio').onclick = () => { if (rec.blob) download(rec.blob, safeName() + ' 
 
 // ---------- kit save / load ----------
 let saveT;
+let temporary = false;         // first visit: my setup is on the stage until the default kit is here
 function save() {
+  if (temporary) return;
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(kit)); }
     catch (e) { toast('Kit too big for browser storage. Use Export kit file to keep your samples.'); }
   }, 300);
 }
-function loadKit(k) {
+function loadKit(k, forNow) {
+  temporary = !!forNow;
   kit = k; selId = null; Object.keys(buffers).forEach(id => delete buffers[id]);
   kit.pads.forEach(p => { p.keys ||= []; p.midiIn ||= []; p.volume ??= 1; p.pitch ??= 1; p.choke ??= ''; p.id ||= uid();
     if (p.sound === 'tom') { const q = p.pitch; p.sound = q >= 1.3 ? 'tomHigh' : q >= 1.1 ? 'tomMid' : q >= 0.9 ? 'tomLow' : q >= 0.72 ? 'floor' : 'floor2'; p.pitch = 1; }
@@ -940,7 +949,7 @@ function loadKit(k) {
   kit.shared ||= []; kit.shared.forEach(g => { g.pads = g.pads.filter(id => kit.pads.some(p => p.id === id)); });
   $('master').value = kit.master ?? 0.9; $('reverb').value = kit.reverb ?? 0.18; $('kitName').value = kit.name || '';
   kit.master = +$('master').value; kit.reverb = +$('reverb').value;
-  applyMix(); kit.pads.forEach(loadSample); preloadAcoustic(); renderShared(); renderStage(); renderPadPanel(); save();
+  applyMix(); kit.pads.forEach(loadSample); loadKitSounds(); renderShared(); renderStage(); renderPadPanel(); save();
 }
 $('accent').oninput = e => { kit.accent = +e.target.value; $('accentV').textContent = Math.round(kit.accent * 100) + '%'; save(); };
 $('sharedAdd').onclick = () => { listenKey = listenKey === 'shared' ? null : 'shared'; $('sharedAdd').blur(); renderShared(); };
@@ -1019,19 +1028,19 @@ let saved = null;
 try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
 // A kit file at kits/default.kitbeat.json becomes the site's default kit when it exists
 const DEFAULT_KIT_URL = 'kits/default.kitbeat.json';
-function fetchKit(url) { return fetch(url, {cache:'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(k => { if (!Array.isArray(k.pads)) throw 0; delete k.kitbeat; return k; }); }
+function fetchKit(url) { return fetch(url, {cache:'no-cache', priority:'low'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(k => { if (!Array.isArray(k.pads)) throw 0; delete k.kitbeat; return k; }); }
 const fetchDefaultKit = () => fetchKit(DEFAULT_KIT_URL);
 // Drums and cymbals cut out of a song called "Sensen"
 $('presetSensen').onclick = () => {
   toast('Loading the Sensen kit');
   fetchKit('kits/sensen.kitbeat.json').then(k => { loadKit(k); toast('Kit loaded: ' + k.name); }).catch(() => toast('Could not load the Sensen kit. Check your connection and try again.'));
 };
-loadKit(saved && Array.isArray(saved.pads) ? saved : presetKit('mine'));
+if (saved && Array.isArray(saved.pads)) loadKit(saved); else loadKit(presetKit('mine'), true);
 fetchDefaultKit().then(k => {
   $('presetDefault').hidden = false;
   $('presetDefault').onclick = () => fetchDefaultKit().then(loadKit);
-  if (!(saved && Array.isArray(saved.pads))) loadKit(k);
-}).catch(() => {});
+  if (temporary) loadKit(k);
+}).catch(() => { if (temporary) { temporary = false; loadKitSounds(); save(); } });
 let seen = false; try { seen = !!localStorage.getItem('kitbeat.seenHelp'); } catch (e) {}
 if (!seen) $('help').classList.add('show');
 window.addEventListener('pointerdown', () => ensureAudio(), {once:true});
