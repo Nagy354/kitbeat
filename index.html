@@ -37,7 +37,7 @@ button.rec.on{background:#e3342b;color:#fff}
 button:disabled{opacity:.38;cursor:default}
 :focus-visible{outline:3px solid #2a6fd6;outline-offset:2px}
 /* on the floor, controls are strips of tape */
-header button,header select{border:0;border-radius:0;background:var(--tape);clip-path:var(--edge);font:400 15px/1.2 Marker,cursive;padding:8px 14px 7px}
+header button,header select,.dock button{border:0;border-radius:0;background:var(--tape);clip-path:var(--edge);font:400 15px/1.2 Marker,cursive;padding:8px 14px 7px}
 header button:hover,header select:hover{background:#fff8de}
 header button.on{background:var(--gaffer);color:#fff}
 header select{padding-right:8px}
@@ -143,6 +143,44 @@ input[type=checkbox]{accent-color:var(--ink)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#a59c83;margin-right:7px}
 .dot.ok{background:var(--ok)}
 @media (max-width:820px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;overflow:auto;height:auto;min-height:100vh}header{grid-column:1;padding:10px 10px 0;gap:8px}.logo{font-size:24px}main{padding:12px 8px 8px}.stage{width:100%}aside{margin:18px 12px 20px;min-height:50vh}aside::before{left:-8px}aside::after{right:-8px}.pad .nm{font-size:clamp(7px,1.700cqw,16px)}.pad .ky,.pad .sh{font-size:clamp(8px,1.900cqw,18px)}}
+/* phones and tablets: the kit fills the screen, everything else waits behind the menu button */
+.dock,.rug,#back,.ph{display:none}
+.phone{display:block;height:auto;min-height:100vh;overflow:auto}
+.phone #modePlay,.phone .pc{display:none}.phone .ph{display:revert}
+.phone header{padding:12px 10px 0;gap:8px}.phone .logo{font-size:24px}
+.phone main{padding:12px 8px 8px}.phone .stage{width:min(100%,calc((100vh - 24px)*1.6))}
+.phone aside{margin:22px 12px 92px;min-height:50vh}.phone aside::before{left:-8px}.phone aside::after{right:-8px}
+.phone .tab{overflow:visible}
+.phone.menu main{display:none}
+/* the layout editor: only what it needs, and one resize dot, next to the pad you picked */
+.phone.edits header label,.phone.edits #midiBtn,.phone.edits #helpBtn,.phone.edits .logo{display:none}
+.phone #toast{top:9px;bottom:auto;width:max-content;max-width:calc(100vw - 26px)}
+.phone.edits .stage{width:min(100%,calc((100vh - 74px)*1.6))}
+.phone .stage.edit .handle{right:-13px;bottom:-13px;width:26px;height:26px}
+.phone .stage.edit .pad:not(.sel) .handle{display:none}
+.phone:not(.playing) #back{display:block;position:fixed;left:14px;right:14px;bottom:12px;z-index:30;border:0;border-radius:0;clip-path:var(--edge);background:var(--gaffer);color:#fff;font-size:21px;padding:15px 14px 13px}
+.phone.playing{position:fixed;inset:0;height:auto;min-height:0;overflow:hidden;touch-action:none;-webkit-touch-callout:none}
+.phone.playing header,.phone.playing aside{display:none}
+.phone.playing main{position:absolute;inset:54px 4px 4px;padding:0;overflow:visible}
+.phone.playing .stage{width:100%;height:100%;aspect-ratio:auto;background:none}
+.phone.playing .stage::after{display:none}
+.phone.playing .rug{display:block;position:absolute;background:var(--rug) center/100% 100%;pointer-events:none}
+.phone.playing .rug[hidden]{display:none}
+.phone.playing .rug::after{content:"";position:absolute;inset:0 2.3%;z-index:-1;box-shadow:0 0 13px #000a}
+.phone.playing .pad.sel{outline:0}
+.phone.playing .pad .ky,.phone.playing .pad .sh{display:none}
+.phone.playing .pad .nm{font-size:clamp(10px,calc(var(--d)*.1 + 5px),24px);max-width:82%}
+.phone.playing .pad.cymbal .nm{margin-top:calc(var(--d)*.65)}
+.phone.playing .dock{display:flex;position:absolute;left:8px;right:8px;top:5px;height:46px;align-items:center;gap:6px}
+.dock .logo{margin-right:auto}.dock.busy .logo{display:none}.dock.busy{justify-content:flex-end}
+.dock button{min-height:42px;font-size:16px;white-space:nowrap}.dock [hidden]{display:none}
+#dockRec{background:#e3342b;color:#fff;font-variant-numeric:tabular-nums}
+@media (orientation:landscape){
+.phone:not(.playing) #back{left:auto;right:12px;width:190px;font-size:17px;padding:13px 10px 11px}
+.phone.playing main{inset:4px 88px 4px 4px}
+.phone.playing .dock{left:auto;right:5px;top:6px;bottom:6px;width:78px;height:auto;flex-direction:column-reverse;justify-content:flex-end;align-items:stretch}
+.dock .logo{display:none}.dock button{padding:9px 4px 8px;min-height:46px;white-space:normal}}
+@media (max-width:350px){.phone.playing .dock .logo{font-size:20px;padding:7px 12px 8px}.dock button{padding:8px 11px 7px}}
 @media (prefers-reduced-motion:reduce){.pad.cymbal{transition:none}.pad.cymbal.hit{transform:none}}
 </style>
 </head>
@@ -159,7 +197,9 @@ input[type=checkbox]{accent-color:var(--ink)}
   <button id="helpBtn">Help</button>
 </header>
 
-<main><div class="stage" id="stage"></div></main>
+<main><div class="rug" id="rug"></div><div class="stage" id="stage"></div></main>
+<nav class="dock" id="dock"><div class="logo">Kitbeat</div><button id="dockFull">Full screen</button><button id="dockSong" hidden>Pause</button><button id="dockRec" hidden>Stop</button><button id="dockMenu">Menu</button></nav>
+<button id="back">Back to the drums</button>
 
 <aside>
   <div class="tabs">
@@ -226,8 +266,14 @@ input[type=checkbox]{accent-color:var(--ink)}
 
 <div class="overlay" id="help"><div class="card">
   <h2>Kitbeat</h2>
-  <p style="margin:0 0 14px">Each piece has its key written on the tape.</p>
-  <ul>
+  <p class="pc" style="margin:0 0 14px">Each piece has its key written on the tape.</p>
+  <ul class="ph">
+    <li><b>Play</b>: tap the pads, with as many fingers as you like. Near the middle of a pad is louder.</li>
+    <li><b>Turn your phone sideways</b> for the biggest kit.</li>
+    <li><b>Menu</b>: sounds, songs to play along with, recording, carpets and your own kits.</li>
+    <li><b>Edit layout</b> is in the menu too. Drag pads to move them and drag the orange dot to resize them.</li>
+  </ul>
+  <ul class="pc">
     <li><b>Play</b>: press a pad's key, click or tap a pad, or hit an electronic kit (MIDI in). Hitting near the center of a pad plays louder. Hold Shift while pressing a key for a soft hit (ghost notes). Press Ctrl to grab (choke) the ringing cymbals; while Ctrl is held, hits are choked or palm-muted.</li>
     <li><b>Sounds</b>: "Kit sounds" plays each pad's recorded or custom sound; "Synth" switches every pad to generated sounds at once.</li>
     <li><b>Edit layout</b>: drag pads to move them, drag the orange dot to resize. Click a pad to change its sound, keys, volume, pitch, color and MIDI note.</li>
@@ -536,6 +582,71 @@ function keyName(c) {
     ControlRight:'RCtrl', AltLeft:'LAlt', AltRight:'RAlt', ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Enter:'Enter', Tab:'Tab'};
   return m[c] || c;
 }
+// ---------- phones ----------
+// On a phone the kit fills the screen: the same kit, spread out over the space there is. The pads get as big as they
+// can without moving far from their place or covering each other more than they do on a computer.
+const phone = matchMedia('(pointer: coarse)');
+let menuOpen = false, spots = [];
+const playing = () => phone.matches && mode === 'play' && !menuOpen;
+function arrange(pads, W, H) {
+  const wide = pads.map(p => 4 + 0.72 * p.size);          // small pads grow the most, fingers need it
+  const home = pads.map(p => [p.x / 100 * W, p.y / 100 * H]);
+  const near = (p, q) => Math.max(0.88, Math.min(1, Math.hypot(p.x - q.x, (p.y - q.y) / 1.6) * 2 / (p.size + q.size)));
+  const gap = pads.map(p => pads.map(q => near(p, q)));   // 1 = may touch, less = may overlap a little
+  const settle = scale => {
+    const at = home.map(a => [...a]), r = wide.map(w => w * scale / 2);
+    for (let turn = 0; turn < 150; turn++) {
+      let worst = 0;
+      for (let i = 0; i < pads.length; i++) for (let j = i + 1; j < pads.length; j++) {
+        let dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1];
+        if (!dx && !dy) dx = 0.01;
+        const d = Math.hypot(dx, dy), need = (r[i] + r[j]) * gap[i][j] + 2;
+        if (d >= need) continue;
+        const push = (need - d) / 2 / d; worst = Math.max(worst, 1 - d / need);
+        at[i][0] -= dx * push; at[i][1] -= dy * push; at[j][0] += dx * push; at[j][1] += dy * push;
+      }
+      at.forEach((a, i) => { a[0] = Math.max(r[i], Math.min(W - r[i], a[0])); a[1] = Math.max(r[i], Math.min(H - r[i], a[1])); });
+      if (worst < 0.02) return at.every((a, i) => Math.hypot(a[0] - home[i][0], a[1] - home[i][1]) < 0.13 * Math.hypot(W, H)) ? {at, r} : null;
+    }
+    return null;
+  };
+  let low = 0.5, high = Math.min(W, H) * 0.46 / Math.max(...wide), best = null;
+  for (let i = 0; i < 10; i++) { const mid = (low + high) / 2, got = settle(mid); if (got) { best = got; low = mid; } else high = mid; }
+  return best || {at:home, r:wide.map(w => w * low / 2)};
+}
+// Which of the three screens a phone shows: the drums, the menu or the layout editor. Computers have one page for all
+function showScreen() {
+  const c = document.body.classList, on = phone.matches;
+  c.toggle('phone', on); c.toggle('playing', playing()); c.toggle('menu', on && mode === 'play' && menuOpen); c.toggle('edits', on && mode === 'edit');
+  spots = [];
+  if (!playing() || !kit) return;
+  const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
+  const {at, r} = arrange(kit.pads, W, H);
+  kit.pads.forEach((p, i) => {
+    const el = stage.children[i], [x, y] = at[i];
+    el.style.setProperty('--d', 2 * r[i] + 'px');
+    el.style.width = 2 * r[i] + 'px'; el.style.left = x - r[i] + 'px'; el.style.top = y - r[i] + 'px';
+    spots.push({el, x, y, r:r[i]});
+  });
+  // the carpet lies along the longer side, stretched by a fifth at most
+  const tall = H > W, long = Math.max(W, H), short = Math.min(W, H), len = Math.min(long, short * 1.92), wid = Math.min(short, len / 1.33);
+  Object.assign($('rug').style, {width:len + 'px', height:wid + 'px', left:(W - len) / 2 + 'px', top:(H - wid) / 2 + 'px', rotate:tall ? '90deg' : '0deg'});
+  dock();
+}
+function openMenu(tab) { menuOpen = true; if (tab) showTab(tab); if (history.state !== 'menu') history.pushState('menu', ''); renderPadPanel(); showScreen(); scrollTo(0, 0); }
+function backToDrums() { menuOpen = false; if (mode !== 'play') setMode('play'); else renderStage(); }
+// The phone's own back button closes the menu too, instead of leaving the page
+function closeMenu() { if (!phone.matches) return; if (history.state === 'menu') history.back(); else backToDrums(); }
+window.addEventListener('popstate', () => { if (phone.matches) backToDrums(); });
+phone.addEventListener?.('change', () => { menuOpen = false; renderStage(); renderPadPanel(); });
+window.addEventListener('resize', () => { if (phone.matches) showScreen(); });
+// A finger that lands just beside a pad still means that pad
+function nearest(e) {
+  const b = stage.getBoundingClientRect(), off = s => Math.hypot(e.clientX - b.left - s.x, e.clientY - b.top - s.y) - s.r;
+  const s = spots.reduce((a, c) => !a || off(c) < off(a) ? c : a, null);
+  return s && off(s) < 24 ? s.el : null;
+}
+
 function renderStage() {
   stage.innerHTML = '';
   stage.classList.toggle('edit', mode === 'edit');
@@ -556,6 +667,7 @@ function renderStage() {
     if (p.keys.length) el.querySelector('.ky').textContent = p.keys.map(keyName).join(' / ');
     stage.appendChild(el);
   });
+  showScreen();
 }
 function positionPad(p) {
   const el = document.querySelector(`.pad[data-id="${p.id}"]`); if (!el) return;
@@ -565,13 +677,14 @@ function positionPad(p) {
 // pointer: play or edit
 let drag = null;
 stage.addEventListener('pointerdown', e => {
-  const el = e.target.closest('.pad'); if (!el) { if (mode === 'edit') { selId = null; renderStage(); renderPadPanel(); } return; }
+  const el = e.target.closest('.pad') || (playing() && nearest(e)); if (!el) { if (mode === 'edit') { selId = null; renderStage(); renderPadPanel(); } return; }
   const pad = kit.pads.find(p => p.id === el.dataset.id);
   e.preventDefault();
   if (mode === 'play') {
     const r = el.getBoundingClientRect();
     const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2);
     hit(pad, accentVel(pad, Math.max(40, Math.min(127, 127 - dist * 70 + (Math.random() - 0.5) * 10))));
+    if (playing()) { selId = pad.id; return; }        // the menu shows the pad you hit last
     if (selId !== pad.id) { selId = pad.id; document.querySelectorAll('.pad.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); renderPadPanel(); }
     return;
   }
@@ -680,7 +793,7 @@ function accentVel(pad, vel) {
 function renderPadPanel() {
   const box = $('padPanel');
   const pad = kit.pads.find(p => p.id === selId);
-  if (!pad) { box.innerHTML = `<div class="empty">Click a pad to edit it.<br><br>Switch to <b>Edit layout</b> to move and resize pads.</div>`; return; }
+  if (!pad) { box.innerHTML = `<div class="empty"><span class="pc">Click a pad to edit it.</span><span class="ph">Hit a pad first. Then you can change it here.</span><br><br>Switch to <b>Edit layout</b> to move and resize pads.</div>`; return; }
   box.innerHTML = `
     <h3>Pad</h3>
     <div class="row"><label>Name</label><input type="text" id="pName"></div>
@@ -755,14 +868,14 @@ function showTab(t) {
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { showTab(b.dataset.tab); if (b.dataset.tab === 'kit') loadOtherSounds(); });
 function setMode(m) { mode = m; $('modePlay').classList.toggle('on', m === 'play'); $('modeEdit').classList.toggle('on', m === 'edit'); renderStage(); }
 $('modePlay').onclick = () => setMode('play');
-$('modeEdit').onclick = () => setMode('edit');
+$('modeEdit').onclick = () => { setMode('edit'); if (phone.matches) { scrollTo(0, 0); toast('Drag the pads. While you play, the kit fills the screen by itself.'); } };
 Object.entries(PIECES).forEach(([k, v]) => { const o = document.createElement('option'); o.value = k; o.textContent = v.name; $('addPiece').appendChild(o); });
 $('addPiece').onpointerenter = $('addPiece').onfocus = loadOtherSounds;
 $('addPiece').onchange = e => {
   const k = e.target.value; if (!k) return;
   const p = makePad(k, 50, 45, []); kit.pads.push(p); selId = p.id;
   e.target.value = ''; e.target.blur(); setMode('edit'); renderPadPanel(); showTab('pad'); save();
-  toast(`${p.name} added. Drag it into place, then add a key.`);
+  toast(`${p.name} added. Drag it into place${phone.matches ? '.' : ', then add a key.'}`);
 };
 $('master').oninput = e => { kit.master = +e.target.value; applyMix(); save(); };
 $('soundSet').onchange = e => { kit.soundSet = e.target.value; e.target.blur(); save(); };
@@ -927,6 +1040,26 @@ function buildMidi(hits, tempo, beats) {
 $('expMidi').onclick = () => download(new Blob([buildMidi(rec.hits, bpm(), +$('beats').value || 4)], {type:'audio/midi'}), safeName() + ' recording.mid');
 $('expAudio').onclick = () => { if (rec.blob) download(rec.blob, safeName() + ' recording.' + (rec.blob.type.includes('ogg') ? 'ogg' : rec.blob.type.includes('mp4') ? 'm4a' : 'webm')); };
 
+// ---------- the buttons next to the drums on a phone ----------
+$('dockMenu').onclick = () => openMenu();
+$('back').onclick = closeMenu;
+$('dockSong').onclick = () => $('songPlay').click();
+$('dockRec').onclick = () => { stopRec(); openMenu('rec'); };
+$('dockFull').onclick = () => { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d); };
+// Starting something in the menu goes straight to the drums
+$('recBtn').addEventListener('click', () => { if (rec.on) closeMenu(); });
+$('songPlay').addEventListener('click', () => { if (!audioEl.paused) closeMenu(); });
+$('recPlay').addEventListener('click', () => { if (rec.playing.length) closeMenu(); });
+function dock() {
+  if (!playing()) return;
+  const song = !!audioEl.src, full = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  $('dockSong').hidden = !song; $('dockSong').textContent = audioEl.paused ? 'Song' : 'Pause';
+  $('dockRec').hidden = !rec.on; if (rec.on) $('dockRec').textContent = 'Stop ' + fmt(ctx.currentTime - rec.t0);
+  $('dockFull').hidden = !full || !!(document.fullscreenElement || document.webkitFullscreenElement);
+  $('dock').classList.toggle('busy', song || rec.on);
+}
+setInterval(dock, 250);
+
 // ---------- kit save / load ----------
 let saveT;
 let temporary = false;         // first visit: my setup is on the stage until the default kit is here
@@ -939,6 +1072,7 @@ function save() {
   }, 300);
 }
 function loadKit(k, forNow) {
+  if (menuOpen) closeMenu();
   temporary = !!forNow;
   kit = k; selId = null; Object.keys(buffers).forEach(id => delete buffers[id]);
   kit.pads.forEach(p => { p.keys ||= []; p.midiIn ||= []; p.volume ??= 1; p.pitch ??= 1; p.choke ??= ''; p.id ||= uid();
@@ -1011,8 +1145,8 @@ const RUGS = ['Kilim', 'Persian', 'Megamendung', 'Tatami', 'Checkerboard', 'Toy 
 function setRug(name) {
   if (!RUGS.includes(name)) name = RUGS[0];
   const bare = name === 'Bare floor';
-  stage.style.setProperty('--rug', bare ? 'none' : `url(rugs/${name.toLowerCase().replace(' ', '')}.webp)`);
-  stage.classList.toggle('bare', bare);
+  stage.parentElement.style.setProperty('--rug', bare ? 'none' : `url(rugs/${name.toLowerCase().replace(' ', '')}.webp)`);
+  stage.classList.toggle('bare', bare); $('rug').hidden = bare;
   document.querySelectorAll('#rugs button').forEach(b => { const on = b.dataset.rug === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
 RUGS.forEach((name, i) => {

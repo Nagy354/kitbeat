@@ -23,6 +23,7 @@ Built December 2026.
 - **Works with [Chartbeat](https://github.com/Nagy354/chartbeat):** a recorded MIDI can be turned straight into a Clone Hero chart.
 - **Kit files:** the kit saves in the browser automatically; export and import kits (samples included) as `.kitbeat.json`.
 - **My presets:** save any number of your own kits in the browser (samples included) and switch between them in one click.
+- **Phones and tablets:** the kit fills the screen, upright or sideways, with pads as big as fingers need. Everything else waits behind one Menu button.
 - **Presets:** the default kit, my own setup, a standard kit, a big kit, a practice pad, and the Sensen kit, whose drums were cut out of a song.
 - **Carpets:** pick what the kit stands on in the Kit tab. A kilim, a Persian rug, a megamendung batik, tatami, a checkerboard, a toy town, the seventies, a black drum mat or the bare floor.
 
